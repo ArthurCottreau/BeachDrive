@@ -16,6 +16,7 @@ public class Player : MonoBehaviour
     private Vector3 velocity;
 
     private float curr_speed = 0.0f;
+    private bool can_move = true;
 
     private void Start()
     {
@@ -24,6 +25,8 @@ public class Player : MonoBehaviour
 
     private void Update()
     {
+        if (!can_move) { return; }
+
         player_input.x = Input.GetAxisRaw("Horizontal");
         player_input.y = Input.GetAxisRaw("Vertical");
     }
@@ -96,5 +99,11 @@ public class Player : MonoBehaviour
         {
             velocity.y -= gravityForce;
         }
+    }
+
+    public void setMovement(bool move)
+    {
+        can_move = move;
+        player_input = Vector2.zero;
     }
 }
