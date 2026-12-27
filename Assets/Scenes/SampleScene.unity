@@ -948,8 +948,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   speed: 20
-  turn_speed: 50
+  turn_speed: 5
   gravityForce: 9.81
+  deceleration: 5
+  max_speed: 10
 --- !u!143 &1639809345
 CharacterController:
   m_ObjectHideFlags: 0

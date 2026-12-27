@@ -9,6 +9,7 @@ public class DirectionTrigger : MonoBehaviour
         parent = GetComponentInParent<LapManager>();
     }
 
+    // Retrieve player direction compared with the collision trigger
     public float GetCollisionDirection(Collider other)
     {
         CharacterController controller = other.gameObject.GetComponent<CharacterController>();

@@ -21,6 +21,7 @@ public class LapManager : MonoBehaviour
 
     public void ValidateLap()
     {
+        // If the player crossed all the checkpoints validate the lap and reset the checkpoint count
         if (check_count >= checkpoint_count)
         {
             lap_count += 1;
