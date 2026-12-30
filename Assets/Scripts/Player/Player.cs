@@ -9,7 +9,9 @@ public class Player : MonoBehaviour
     public float steer_speed = 5.0f;
     public float drift_speed = 10.0f;
     public float gravityForce = 9.81f;
-    public float min_drift_speed = 4.0f; // Minimum speed needed to drift
+    public float min_drift_speed = 5.0f; // Minimum speed needed to drift
+
+    [System.NonSerialized] public Transform respawn_point;
 
     private CharacterController controller;
     private Vector2 player_input;
@@ -17,10 +19,14 @@ public class Player : MonoBehaviour
 
     private float curr_speed = 0.0f;
     private bool can_move = true;
+    private float speed_multiplier = 1.0f;
+    private float speed_mod_timer = 0.0f; // Time the speed multiplier will be applied for
 
     private void Start()
     {
         controller = GetComponent<CharacterController>();
+
+        respawn_point = GameObject.Find("StartingLine").transform;
     }
 
     private void Update()
@@ -36,6 +42,7 @@ public class Player : MonoBehaviour
         float turn_velocity = getTurnSpeed();
         velocity = transform.forward * curr_speed;
 
+        handleSpeedMultiplier();
         handleAcceleration();
         handleGravity();
 
@@ -45,15 +52,13 @@ public class Player : MonoBehaviour
 
     private void handleAcceleration()
     {
-        if (player_input.y != 0.0f) // Handles acceleration
-        {
-            // Change max speed depending if player is moving forward or backwards
-            float max_speed = curr_speed > 0.0f ? max_forward_speed : max_backward_speed;
+        // Change max speed depending if player is moving forward or backwards
+        float max_speed = curr_speed > 0.0f ? max_forward_speed : max_backward_speed;
+        max_speed *= speed_multiplier;
 
-            if (Mathf.Abs(curr_speed) < max_speed)
-            {
-                curr_speed += player_input.y * acceleration * Time.deltaTime;
-            }
+        if (player_input.y != 0.0f && Mathf.Abs(curr_speed) < max_speed) // Handles acceleration
+        {
+            curr_speed += player_input.y * acceleration * Time.deltaTime;
         }
         else // Handles deceleration
         {
@@ -72,6 +77,18 @@ public class Player : MonoBehaviour
                 curr_speed = 0.0f;
             }
         }
+    }
+
+    private void handleSpeedMultiplier()
+    {
+        if (speed_multiplier == 1.0f) { return; }
+        if (speed_mod_timer <= 0.0f)
+        {
+            speed_multiplier = 1.0f;
+            return;
+        }
+
+        speed_mod_timer -= Time.deltaTime;
     }
 
     private float getTurnSpeed()
@@ -105,5 +122,40 @@ public class Player : MonoBehaviour
     {
         can_move = move;
         player_input = Vector2.zero;
+    }
+
+    private void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        if (hit.collider.CompareTag("OutOfBounds"))
+        {
+            // Sets player position to last checkpoint
+            transform.position = respawn_point.position;
+            transform.rotation = respawn_point.rotation;
+            curr_speed = 0.0f;
+
+            return;
+        }
+
+        if (hit.collider.CompareTag("SlowDown"))
+        {
+            speed_multiplier = 0.4f;
+            speed_mod_timer = 0.2f;
+
+            return;
+        }
+
+
+        if (hit.collider.CompareTag("SpeedPad"))
+        {
+            if (curr_speed < 4.0f)
+            {
+                curr_speed = 4.0f;
+            }
+
+            speed_multiplier = 2.0f;
+            speed_mod_timer = 2.0f;
+
+            return;
+        }
     }
 }

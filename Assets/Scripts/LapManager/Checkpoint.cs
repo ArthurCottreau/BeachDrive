@@ -8,9 +8,12 @@ public class Checkpoint : DirectionTrigger
     private void OnTriggerExit(Collider other)
     {
         if (is_validated == true) { return; }
-        if (other.gameObject.tag != "Player") { return; }
+        if (!other.CompareTag("Player")) { return; }
 
         // TODO: Use 'GetCollisionDirection' to show the player they're driving in the wrong direction
+
+        // Sets player respawn position
+        other.GetComponent<Player>().respawn_point = transform;
 
         parent.CheckCountAdd();
         is_validated = true;
