@@ -16,15 +16,21 @@ public class Player : MonoBehaviour
     private CharacterController controller;
     private Vector2 player_input;
     private Vector3 velocity;
+    private SpriteRenderer sprite_renderer;
+    private Animator animator;
 
     private float curr_speed = 0.0f;
-    private bool can_move = true;
+    private bool can_move = false; // Too prevent the player from controlling the character
+    private bool is_drifting = false; // For animation
     private float speed_multiplier = 1.0f;
     private float speed_mod_timer = 0.0f; // Time the speed multiplier will be applied for
 
     private void Start()
     {
         controller = GetComponent<CharacterController>();
+
+        sprite_renderer = GetComponentInChildren<SpriteRenderer>();
+        animator = GetComponentInChildren<Animator>();
 
         respawn_point = GameObject.Find("StartingLine").transform;
     }
@@ -42,6 +48,7 @@ public class Player : MonoBehaviour
         float turn_velocity = getTurnSpeed();
         velocity = transform.forward * curr_speed;
 
+        handleAnimation(turn_velocity);
         handleSpeedMultiplier();
         handleAcceleration();
         handleGravity();
@@ -91,16 +98,49 @@ public class Player : MonoBehaviour
         speed_mod_timer -= Time.deltaTime;
     }
 
+    private void handleAnimation(float turn_speed)
+    {
+        if (can_move && curr_speed > 0.0f)
+        {
+            if (turn_speed != 0.0f)
+            {
+                animator.SetBool("isSteering", true);
+                animator.SetBool("isDrifting", is_drifting);
+            }
+            else
+            {
+                animator.SetBool("isSteering", false);
+                animator.SetBool("isDrifting", false);
+            }
+
+            if (turn_speed > 0.0f)
+            {
+                sprite_renderer.flipX = true;
+            }
+            else if (turn_speed < 0.0f)
+            {
+                sprite_renderer.flipX = false;
+            }
+        }
+        else
+        {
+            animator.SetBool("isSteering", false);
+            animator.SetBool("isDrifting", false);
+        }
+    }
+
     private float getTurnSpeed()
     {
         float turn_speed = steer_speed;
 
-        if (curr_speed > min_drift_speed)
+        if (Input.GetKey(KeyCode.X) && curr_speed > min_drift_speed)
         {
-            if (Input.GetKey(KeyCode.X))
-            {
-                turn_speed = drift_speed;
-            }
+            is_drifting = true;
+            turn_speed = drift_speed;
+        }
+        else
+        {
+            is_drifting = false;
         }
 
         return player_input.x * curr_speed * turn_speed;
@@ -138,7 +178,7 @@ public class Player : MonoBehaviour
 
         if (hit.collider.CompareTag("SlowDown"))
         {
-            speed_multiplier = 0.4f;
+            speed_multiplier = 0.2f;
             speed_mod_timer = 0.2f;
 
             return;
@@ -152,7 +192,7 @@ public class Player : MonoBehaviour
                 curr_speed = 4.0f;
             }
 
-            speed_multiplier = 2.0f;
+            speed_multiplier = 1.5f;
             speed_mod_timer = 2.0f;
 
             return;

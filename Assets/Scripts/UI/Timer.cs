@@ -9,7 +9,7 @@ public class Timer : MonoBehaviour
 
     private Text timer_text;
 
-    private bool is_timer_playing = true;
+    private bool is_timer_playing = false;
 
     private void Start()
     {

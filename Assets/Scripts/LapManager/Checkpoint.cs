@@ -13,7 +13,7 @@ public class Checkpoint : DirectionTrigger
         // TODO: Use 'GetCollisionDirection' to show the player they're driving in the wrong direction
 
         // Sets player respawn position
-        other.GetComponent<Player>().respawn_point = transform;
+        other.GetComponent<Player>().respawn_point = respawn_location;
 
         parent.CheckCountAdd();
         is_validated = true;

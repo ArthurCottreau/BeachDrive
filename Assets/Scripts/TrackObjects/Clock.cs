@@ -9,6 +9,7 @@ public class Clock : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         onPickUp.Invoke(time_to_add);
-        Destroy(gameObject);
+        //Destroy(gameObject);
+        gameObject.SetActive(false);
     }
 }
