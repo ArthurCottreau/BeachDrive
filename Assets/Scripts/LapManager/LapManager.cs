@@ -6,7 +6,7 @@ public class LapManager : MonoBehaviour
 {
     public int total_laps = 3;
     public UnityEvent onRaceFinished;
-    public UnityEvent<String> onNewLap; // To update UI lap count
+    public UnityEvent<string> onNewLap; // To update UI lap count
 
     private Checkpoint[] checkpoint_list;
     private int checkpoint_count;
