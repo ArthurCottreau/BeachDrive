@@ -9,11 +9,12 @@ public class StartingLine : DirectionTrigger
         float dir_coll = base.GetCollisionDirection(other);
 
         // Sets player respawn position
-        other.GetComponent<Player>().respawn_point = respawn_location;
+        Player player = other.GetComponent<Player>();
+        player.respawn_point = respawn_location;
 
         // If the player crosses the finish line
         // If they're driving in the right direction validate the lap otherwise reset the checkpoint count
-        if (dir_coll >= 0)
+        if (dir_coll >= 0 && player.can_move)
         {
             parent.ValidateLap();
         }

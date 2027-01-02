@@ -13,14 +13,16 @@ public class Player : MonoBehaviour
 
     [System.NonSerialized] public Transform respawn_point;
 
+    [System.NonSerialized] public bool can_move = false; // Too prevent the player from controlling the character
+
     private CharacterController controller;
     private Vector2 player_input;
     private Vector3 velocity;
     private SpriteRenderer sprite_renderer;
     private Animator animator;
+    private ParticleSystem.EmissionModule ground_particles;
 
     private float curr_speed = 0.0f;
-    private bool can_move = false; // Too prevent the player from controlling the character
     private bool is_drifting = false; // For animation
     private float speed_multiplier = 1.0f;
     private float speed_mod_timer = 0.0f; // Time the speed multiplier will be applied for
@@ -31,6 +33,8 @@ public class Player : MonoBehaviour
 
         sprite_renderer = GetComponentInChildren<SpriteRenderer>();
         animator = GetComponentInChildren<Animator>();
+        ground_particles = GetComponentInChildren<ParticleSystem>().emission;
+        ground_particles.enabled = false;
 
         respawn_point = GameObject.Find("StartingLine").transform;
     }
@@ -104,11 +108,14 @@ public class Player : MonoBehaviour
         {
             if (turn_speed != 0.0f)
             {
+                bool particles_enabled = is_drifting && controller.isGrounded;
+                ground_particles.enabled = particles_enabled;
                 animator.SetBool("isSteering", true);
                 animator.SetBool("isDrifting", is_drifting);
             }
             else
             {
+                ground_particles.enabled = false;
                 animator.SetBool("isSteering", false);
                 animator.SetBool("isDrifting", false);
             }
@@ -124,6 +131,7 @@ public class Player : MonoBehaviour
         }
         else
         {
+            ground_particles.enabled = false;
             animator.SetBool("isSteering", false);
             animator.SetBool("isDrifting", false);
         }

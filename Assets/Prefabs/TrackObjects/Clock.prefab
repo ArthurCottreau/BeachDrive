@@ -77,6 +77,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   time_to_add: 4
+  collect_sfx: {fileID: 8300000, guid: 828ab678f7fbf9143adf39cd5e378c94, type: 3}
   onPickUp:
     m_PersistentCalls:
       m_Calls:

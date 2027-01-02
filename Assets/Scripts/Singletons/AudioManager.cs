@@ -3,7 +3,7 @@ using UnityEngine;
 public class AudioManager : MonoBehaviour
 {
     public AudioSource MusicAudioSource;
-    public AudioSource SFXAudioSource;
+    public AudioSource[] SFXAudioSource;
 
     public void playMusic(AudioClip clip)
     {
@@ -16,14 +16,14 @@ public class AudioManager : MonoBehaviour
         MusicAudioSource.Stop();
     }
 
-    public void playSFX(AudioClip clip)
+    public void playSFX(AudioClip clip, int source_id = 0)
     {
-        SFXAudioSource.clip = clip;
-        SFXAudioSource.Play();
+        SFXAudioSource[source_id].clip = clip;
+        SFXAudioSource[source_id].Play();
     }
 
-    public void stopSFX()
+    public void stopSFX(int source_id = 0)
     {
-        SFXAudioSource.Stop();
+        SFXAudioSource[source_id].Stop();
     }
 }
